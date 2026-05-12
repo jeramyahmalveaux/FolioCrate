@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+.env
+.env.local
+*.log
+*.tsbuildinfo
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
