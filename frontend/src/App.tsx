@@ -1,11 +1,24 @@
-import { useState } from 'react'
+import { useState, useEffect, use } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
 import './App.css'
+import { checkHealth } from './api/healthApi'
 
 function App() {
   const [count, setCount] = useState(0)
+  useEffect(() => {
+    const fetchHealth = async () => {
+      try {
+        const healthData = await checkHealth();
+        console.log('Health check result:', healthData);
+      } catch (error) {
+        console.error('Error occurred while checking health:', error);
+      }
+    };
+
+    fetchHealth();
+  }, []);
 
   return (
     <>
