@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: foliocrate-postgres
+    environment:
+      POSTGRES_DB: foliocrate
+      POSTGRES_USER: foliocrate
+      POSTGRES_PASSWORD: foliocrate
+    ports:
+      - "5432:5432"
+    volumes:
+      - foliocrate-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  foliocrate-postgres-data:
