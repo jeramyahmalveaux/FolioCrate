@@ -28,6 +28,9 @@ public class Document {
     @Column(nullable = false)
     private LocalDateTime uploadedAt;
 
+    @Column
+    private String storageKey;
+
     public Document() {
         // Default constructor for JPA
     }
@@ -71,8 +74,11 @@ public class Document {
     public void setUploadedAt(LocalDateTime uploadedAt) {
         this.uploadedAt = uploadedAt;
     }
+    public String getStorageKey() {
+        return storageKey;
+    }
 
+    public void setStorageKey(String storageKey) {
+        this.storageKey = storageKey;
+    }
 }
-
-
-

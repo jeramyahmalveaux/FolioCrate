@@ -1,0 +1,57 @@
+package com.foliocrate.storage;
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import java.net.MalformedURLException;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import java.util.UUID;
+
+@Service
+public class LocalStorageService implements StorageService {
+
+    private final Path uploadLocation = Paths.get("uploads");
+
+    @Override
+    public String store(MultipartFile file) {
+        try {
+            Files.createDirectories(uploadLocation);
+            String storageKey = UUID.randomUUID() + "-" + file.getOriginalFilename();
+            Path destination = uploadLocation.resolve(storageKey);
+            Files.copy(file.getInputStream(), destination);
+            return storageKey;
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to store file", e);
+        }
+    }
+
+    @Override
+    public void delete(String storageKey) {
+        try {
+            Path filePath = uploadLocation.resolve(storageKey);
+            Files.deleteIfExists(filePath);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to delete file", e);
+        }
+    }
+    @Override
+    public Resource load(String storageKey) {
+        try {
+            Path filePath = uploadLocation.resolve(storageKey).normalize();
+            Resource resource = new UrlResource(filePath.toUri());
+
+            if (!resource.exists() || !resource.isReadable()) {
+                throw new RuntimeException("File not found or not readable");
+            }
+            return resource;
+        } catch (MalformedURLException e) {
+            throw new RuntimeException("Failed to load file", e);
+        }
+    }
+}
