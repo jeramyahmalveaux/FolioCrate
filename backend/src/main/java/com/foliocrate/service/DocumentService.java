@@ -10,8 +10,11 @@ import java.util.UUID;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.core.io.Resource;
 
+
 @Service
 public class DocumentService {
+
+    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 mb
     
     private final DocumentRepository documentRepository;
     private final StorageService storageService;
@@ -53,6 +56,12 @@ public class DocumentService {
     }
 
     public Document uploadDocument(MultipartFile file) {
+        if (file.isEmpty()) {
+            throw new IllegalArgumentException("File is empty");
+        }
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new IllegalArgumentException("File size exceeds the maximum limit of 10 MB");
+        }
         Document document = new Document();
         document.setOriginalFilename(file.getOriginalFilename());
         document.setContentType(file.getContentType());
