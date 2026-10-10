@@ -39,19 +39,14 @@ public class DocumentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Document> getDocumentById(@PathVariable UUID id){
-        return documentService.getDocumentById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Document getDocumentById(@PathVariable UUID id){
+        return documentService.getDocumentById(id);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDocument(@PathVariable UUID id){
-        if(!documentService.deleteDocument(id)) {
-            return ResponseEntity.notFound().build();
-        } else {
-            return ResponseEntity.noContent().build();
-        }
+        documentService.deleteDocument(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/upload")
@@ -61,13 +56,8 @@ public class DocumentController {
 
     @GetMapping("/{id}/download")
     public ResponseEntity<Resource> downloadDocument(@PathVariable UUID id) {
-        Document document = documentService.getDocumentById(id)
-                .orElse(null);
-            if (document == null) {
-                return ResponseEntity.notFound().build();
-            }
-
-            Resource resource = documentService.loadDocumentFile(id);
+        Document document = documentService.getDocumentById(id);
+        Resource resource = documentService.loadDocumentFile(document);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + document.getOriginalFilename() + "\"")
                 .contentType(MediaType.parseMediaType(document.getContentType()))
