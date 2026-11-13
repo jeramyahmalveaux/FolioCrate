@@ -5,7 +5,6 @@ import com.foliocrate.repository.DocumentRepository;
 import com.foliocrate.storage.StorageService;
 import com.foliocrate.model.Document;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.Set;
@@ -14,6 +13,12 @@ import com.foliocrate.exception.InvalidFileException;
 import com.foliocrate.exception.FileTooLargeException;
 import com.foliocrate.exception.UnsupportedFileTypeException;
 import com.foliocrate.exception.DocumentNotFoundException;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.AccessDeniedException;
+import com.foliocrate.model.User;
+import com.foliocrate.repository.UserRepository;
 
 
 @Service
@@ -30,23 +35,35 @@ public class DocumentService {
     
     private final DocumentRepository documentRepository;
     private final StorageService storageService;
+    private final UserRepository userRepository;
 
-    public DocumentService(DocumentRepository documentRepository, StorageService storageService) {
+    public DocumentService(DocumentRepository documentRepository, StorageService storageService, UserRepository userRepository) {
         this.documentRepository = documentRepository;
         this.storageService = storageService;
+        this.userRepository = userRepository;
     }
 
     public List<Document> getAllDocuments(){
-        return documentRepository.findAll();
+        User currentUser = getCurrentUser();
+        return documentRepository.findByOwner_Id(currentUser.getId());
     }
 
-    public Document saveDocument(Document document){
-        document.setUploadedAt(java.time.LocalDateTime.now());
-        return documentRepository.save(document);
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+            throw new AccessDeniedException("Authentication required");
+        }
+
+        return userRepository.findByEmail(authentication.getName())
+            .orElseThrow(() ->
+                new AccessDeniedException("Authenticated user not found")
+            );
     }
 
     public Document getDocumentById(UUID id){
-        return documentRepository.findById(id)
+        User currentUser = getCurrentUser();
+        return documentRepository.findByIdAndOwner_Id(id, currentUser.getId())
                 .orElseThrow(() -> new DocumentNotFoundException("Document not found"));
     }
 
@@ -72,6 +89,7 @@ public class DocumentService {
             throw new UnsupportedFileTypeException("File type is not allowed");
         }
         Document document = new Document();
+        document.setOwner(getCurrentUser());
         document.setOriginalFilename(file.getOriginalFilename());
         document.setContentType(file.getContentType());
         document.setSizeBytes(file.getSize());

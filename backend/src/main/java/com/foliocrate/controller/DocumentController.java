@@ -10,13 +10,13 @@ import com.foliocrate.service.DocumentService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.foliocrate.model.Document;
+import com.foliocrate.dto.DocumentResponse;
 import java.util.List;
 
 @RestController
@@ -24,23 +24,29 @@ import java.util.List;
 public class DocumentController {
     private final DocumentService documentService;
 
+    private DocumentResponse toResponse(Document document) {
+    return new DocumentResponse(
+        document.getId(),
+        document.getOriginalFilename(),
+        document.getContentType(),
+        document.getSizeBytes(),
+        document.getUploadedAt()
+    );
+}
+
     public DocumentController(DocumentService documentService){
         this.documentService = documentService;
     }
 
     @GetMapping
-    public List<Document> getAllDocuments(){
-        return documentService.getAllDocuments();
-    }
-
-    @PostMapping
-    public Document saveDocument(@RequestBody Document document){
-        return documentService.saveDocument(document);
+    public List<DocumentResponse> getAllDocuments(){
+        return documentService.getAllDocuments().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public Document getDocumentById(@PathVariable UUID id){
-        return documentService.getDocumentById(id);
+    public DocumentResponse getDocumentById(@PathVariable UUID id){
+        Document document = documentService.getDocumentById(id);
+        return toResponse(document);
     }
 
     @DeleteMapping("/{id}")
@@ -50,8 +56,9 @@ public class DocumentController {
     }
 
     @PostMapping("/upload")
-    public Document uploadDocument(@RequestParam("file") MultipartFile file) {
-        return documentService.uploadDocument(file);
+    public DocumentResponse uploadDocument(@RequestParam("file") MultipartFile file) {
+        Document document = documentService.uploadDocument(file);
+        return toResponse(document);
     }
 
     @GetMapping("/{id}/download")

@@ -1,11 +1,16 @@
 package com.foliocrate.model;
 
 import java.util.UUID;
-
+import java.util.List;
+import java.util.ArrayList;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.foliocrate.model.Document;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 
@@ -19,8 +24,13 @@ public class User {
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "password", nullable = false)
+    @JsonIgnore
+    @Column(name = "password_hash", nullable = false)
     private String passwordHash;
+
+    @JsonIgnore 
+    @OneToMany(mappedBy = "owner")
+    private List<Document> documents = new ArrayList<>();
 
     public UUID getId() {
         return id;
@@ -46,6 +56,15 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
+    public List<Document> getDocuments() {
+        return documents;
+    }
+
+    public void setDocuments(List<Document> documents) {
+        this.documents = documents;
+    }
+
     public User() {
+        // Default constructor for JPA
     }
 }
