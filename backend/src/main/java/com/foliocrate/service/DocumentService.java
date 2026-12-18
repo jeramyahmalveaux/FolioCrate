@@ -20,7 +20,6 @@ import org.springframework.security.access.AccessDeniedException;
 import com.foliocrate.model.User;
 import com.foliocrate.repository.UserRepository;
 
-
 @Service
 public class DocumentService {
 

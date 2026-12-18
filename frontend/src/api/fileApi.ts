@@ -42,6 +42,15 @@ export async function uploadDocument(
   });
 
   if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('Your session may have expired. Please sign in again before uploading.');
+    }
+    if (response.status === 413) {
+      throw new Error('This file is too large. Please choose a file smaller than 10 MB.');
+    }
+    if (response.status === 415) {
+      throw new Error('This file type is not supported. Choose a PDF, Word document, PNG, or JPEG.');
+    }
     throw new Error('Failed to upload document');
   }
 
@@ -51,19 +60,7 @@ export async function uploadDocument(
 export async function downloadDocument(
   document: DocumentSummary
 ): Promise<void> {
-  const response = await fetch(
-    `/api/documents/${document.id}/download`,
-    {
-      method: 'GET',
-      credentials: 'include',
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error('Failed to download document');
-  }
-
-  const blob = await response.blob();
+  const blob = await getDocumentBlob(document.id);
   const url = URL.createObjectURL(blob);
 
   const link = window.document.createElement('a');
@@ -77,10 +74,27 @@ export async function downloadDocument(
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+export async function getDocumentBlob(id: string, signal?: AbortSignal): Promise<Blob> {
+  const response = await fetch(
+    `/api/documents/${encodeURIComponent(id)}/download`,
+    {
+      method: 'GET',
+      credentials: 'include',
+      signal,
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error('Failed to download document');
+  }
+
+  return response.blob();
+}
+
 export async function deleteDocument(id: string): Promise<void> {
   const csrf = await getCsrfToken();
 
-  const response = await fetch(`/api/documents/${id}`, {
+  const response = await fetch(`/api/documents/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     credentials: 'include',
     headers: {

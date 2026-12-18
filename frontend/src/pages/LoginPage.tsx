@@ -2,81 +2,57 @@ import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { loginUser } from '../api/authApi';
 import type { AuthUser } from '../api/authApi';
-
+import AuthLayout from '../components/AuthLayout';
+import PasswordField from '../components/PasswordField';
+import Icon from '../components/Icon';
 interface LoginPageProps {
-  onLogin: (user: AuthUser) => void;
-  onShowRegister?: () => void;
+    onLogin: (user: AuthUser) => void;
+    onShowRegister?: () => void;
 }
-
 export default function LoginPage({ onLogin, onShowRegister }: LoginPageProps) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState('');
-
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    setLoading(true);
-    setError('');
-    setSuccess('');
-
-    try {
-      const user = await loginUser(email, password);
-      onLogin(user);
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : 'Something went wrong'
-      );
-    } finally {
-      setLoading(false);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setLoading(true);
+        setError('');
+        try {
+            const user = await loginUser(email, password);
+            onLogin(user);
+        }
+        catch (error) {
+            setError(error instanceof Error ? error.message : 'Something went wrong');
+        }
+        finally {
+            setLoading(false);
+        }
     }
-  }
-
-  return (
-    <main>
-      <h1>Welcome to FolioCrate</h1>
-      <p>Sign in to manage your documents.</p>
+    return (<AuthLayout>
+      <span className="eyebrow">WELCOME BACK</span>
+      <h2>Make yourself at home.</h2>
+      <p className="auth-description">Sign in to your FolioCrate workspace.</p>
 
       <form onSubmit={handleSubmit}>
-        <div>
+        <div className="form-field">
           <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            required
-          />
+          <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required placeholder="you@example.com"/>
         </div>
 
-        <div>
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </div>
+        <PasswordField id="password" value={password} onChange={setPassword} autoComplete="current-password"/>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Signing in...' : 'Sign In'}
+        <button className="button primary auth-submit" type="submit" disabled={loading}>
+          {loading ? 'Signing in…' : 'Sign in'}<Icon name="arrow" size={18}/>
         </button>
 
-        {error && <p role="alert">{error}</p>}
-        {success && <p role="status">{success}</p>}
+        {error && <p className="feedback error" role="alert">{error}</p>}
       </form>
-      <p>
+      <p className="auth-switch">
         Don't have an account?{' '}
-        <button type="button" onClick={onShowRegister}>
-          Register
+        <button className="text-button" type="button" onClick={onShowRegister}>
+          Create an account
         </button>
       </p>
-    </main>
-  );
+    </AuthLayout>);
 }
