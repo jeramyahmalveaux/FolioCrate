@@ -1,15 +1,7 @@
 spring:
   application:
     name: foliocrate-backend
-  datasource:
-    url: jdbc:postgresql://localhost:5432/foliocrate
-    username: foliocrate
-    password: foliocrate
+  profiles:
+    default: dev
   jpa:
-    hibernate:
-      ddl-auto: update
     open-in-view: false
-
-foliocrate:
-  storage:
-    upload-dir: uploads

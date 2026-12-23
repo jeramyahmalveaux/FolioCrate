@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: foliocrate
       POSTGRES_USER: foliocrate
-      POSTGRES_PASSWORD: foliocrate
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD must be set}"
     ports:
       - "5432:5432"
     volumes:

@@ -51,7 +51,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 @SpringBootTest(properties = {
-    "spring.datasource.url=jdbc:postgresql://127.0.0.1:1/foliocrate_test"
+    "spring.datasource.url=jdbc:postgresql://127.0.0.1:1/foliocrate_test",
+    "spring.jpa.hibernate.ddl-auto=validate"
 })
 @Testcontainers
 @AutoConfigureMockMvc
