@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.beans.factory.annotation.Value;
 import java.net.MalformedURLException;
 
 import java.io.IOException;
@@ -16,7 +17,11 @@ import java.util.UUID;
 @Service
 public class LocalStorageService implements StorageService {
 
-    private final Path uploadLocation = Paths.get("uploads");
+    private final Path uploadLocation;
+
+    public LocalStorageService(@Value("${foliocrate.storage.upload-dir}") String uploadDir) {
+        this.uploadLocation = Paths.get(uploadDir);
+    }
 
     @Override
     public String store(MultipartFile file) {
