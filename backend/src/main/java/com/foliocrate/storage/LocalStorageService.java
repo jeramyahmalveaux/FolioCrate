@@ -14,7 +14,10 @@ import java.nio.file.Paths;
 
 import java.util.UUID;
 
+import org.springframework.context.annotation.Profile;
+
 @Service
+@Profile("dev")
 public class LocalStorageService implements StorageService {
 
     private final Path uploadLocation;

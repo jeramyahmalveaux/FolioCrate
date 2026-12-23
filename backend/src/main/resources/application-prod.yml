@@ -9,4 +9,6 @@ spring:
 
 foliocrate:
   storage:
-    upload-dir: ${UPLOAD_DIR}
+    s3:
+      bucket: ${S3_BUCKET}
+      region: ${AWS_REGION}
