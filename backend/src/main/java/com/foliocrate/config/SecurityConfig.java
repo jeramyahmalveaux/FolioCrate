@@ -22,6 +22,7 @@ import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpMethod;
 
     @Configuration 
     public class SecurityConfig{
@@ -37,6 +38,15 @@ import org.springframework.http.HttpStatus;
                     .csrfTokenRepository(csrfTokenRepository)
                 )
                 .authorizeHttpRequests(auth -> auth
+
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/",
+                        "/index.html",
+                        "/assets/**",
+                        "/favicon.svg",
+                        "/icons.svg"
+                    ).permitAll()
                     .requestMatchers(
                         "/api/health",
                         "/api/auth/register",
