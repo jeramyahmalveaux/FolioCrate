@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9ef">
+  <meta name="description" content="Explore FolioCrate, a document management portfolio project built with React and Spring Boot. Tour the app, see its AWS architecture, and browse the source code.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://foliocrate.app/">
+  <meta property="og:title" content="FolioCrate — Document management">
+  <meta property="og:description" content="Tour the app and explore how React, Spring Boot, PostgreSQL, and Amazon S3 work together.">
+  <meta property="og:image" content="https://foliocrate.app/assets/foliocrate4.png">
+  <meta property="og:image:alt" content="FolioCrate dashboard with recent uploads, a storage summary, and a searchable document list.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://foliocrate.app/">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <title>FolioCrate — Document management | Full-stack portfolio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="showcase.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="layers" viewBox="0 0 24 24">
+      <path d="m12 2 10.5 5.3L12 12.6 1.5 7.3 12 2Zm-10.5 10L12 17.3 22.5 12m-21 4.7L12 22l10.5-5.3"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.58.1.8-.25.8-.56v-2.18c-3.26.71-3.95-1.38-3.95-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.73.08-.72.08-.72 1.17.08 1.79 1.21 1.79 1.21 1.04 1.79 2.74 1.27 3.4.97.11-.76.41-1.27.74-1.57-2.6-.29-5.34-1.3-5.34-5.78 0-1.28.46-2.33 1.21-3.15-.12-.3-.52-1.48.12-3.1 0 0 .99-.32 3.22 1.2a11.4 11.4 0 0 1 5.86 0c2.23-1.52 3.21-1.2 3.21-1.2.64 1.62.24 2.8.12 3.1a4.55 4.55 0 0 1 1.21 3.15c0 4.5-2.74 5.48-5.35 5.77.42.37.79 1.08.79 2.18v3.21c0 .31.21.67.8.56A11.7 11.7 0 0 0 12 .6Z"/>
+    </symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m6.5 7-5 5 5 5m11-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10" width="15" height="11" rx="2.5"/>
+      <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3.5 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6m-12 5h8m-8 4h5"/></symbol>
+    <symbol id="server" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.1M6 17.5h.1"/>
+    </symbol>
+    <symbol id="database" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5.5" rx="8.5" ry="3.5"/>
+      <path d="M3.5 5.5v13a8.5 3.5 0 0 0 17 0v-13m-17 6.5a8.5 3.5 0 0 0 17 0"/>
+    </symbol>
+    <symbol id="bucket" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5.5" rx="9.5" ry="3.5"/>
+      <path d="m2.5 5.5 2.4 13.2c.7 4 13.5 4 14.2 0l2.4-13.2M7.5 12a4.5 4.5 0 0 0 9 0"/>
+    </symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="m12 1.5 9.5 5.2v10.6L12 22.5l-9.5-5.2V6.7L12 1.5ZM2.5 6.7 12 12l9.5-5.3M12 12v10.5M7.3 4.1l9.4 5.2v4"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell topbar" id="overview">
+    <a class="brand" href="#overview" aria-label="FolioCrate home">
+      <svg aria-hidden="true"><use href="#layers"/></svg>FolioCrate<span>.</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#overview">Overview</a>
+      <a href="#tour">Product tour</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#engineering">Engineering</a>
+    </nav>
+    <a class="button profile" href="https://github.com/jeramyahmalveaux" aria-label="GitHub profile of jeramyahmalveaux">
+      <svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg aria-hidden="true"><use href="#external"/></svg>
+    </a>
+  </header>
+
+  <main id="main">
+    <section class="shell hero" aria-labelledby="title">
+      <div class="intro">
+        <p class="eyebrow">Full-stack web application</p>
+        <h1 id="title">Your documents,<br><em>all in one place.</em></h1>
+        <p class="lead">FolioCrate is a document management app for uploading, finding, and previewing files in a personal workspace.</p>
+        <div class="actions">
+          <a class="button primary" href="https://demo.foliocrate.app/" aria-describedby="access">
+            Open live demo <svg aria-hidden="true"><use href="#external"/></svg>
+          </a>
+          <a class="button" href="https://github.com/jeramyahmalveaux/FolioCrate" aria-describedby="source-access" title="GitHub repository · Access may be required">
+            <svg aria-hidden="true"><use href="#code"/></svg>View source
+          </a>
+        </div>
+        <p class="access" id="access">
+          <svg aria-hidden="true"><use href="#lock"/></svg>
+          <span>Password-protected. <a href="https://github.com/jeramyahmalveaux">Request access via GitHub</a>.</span>
+        </p>
+      </div>
+      <div class="art">
+        <img src="assets/document-folder.webp" alt="" width="1536" height="1024" fetchpriority="high">
+      </div>
+    </section>
+
+    <section class="shell tour" id="tour" aria-labelledby="tour-title">
+      <div class="tour-head">
+        <h2 id="tour-title">Inside FolioCrate<span>.</span></h2>
+        <div class="controls" hidden>
+          <p role="status" aria-atomic="true"><strong></strong> <span class="count"></span></p>
+          <button type="button" data-step="-1" aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button type="button" data-step="1" aria-label="Next screenshot"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="screens">
+        <figure>
+          <figcaption>Dashboard</figcaption>
+          <a class="screen dashboard" href="assets/foliocrate4.png">
+            <img src="assets/foliocrate4.png" width="2486" height="1302" alt="Dashboard with an upload confirmation, recent documents, storage summary and list of files.">
+          </a>
+        </figure>
+        <figure>
+          <figcaption>Document preview</figcaption>
+          <a class="screen preview" href="assets/foliocrate3.png">
+            <img src="assets/foliocrate3.png" width="2478" height="1299" loading="lazy" alt="A selected photo of a koala with its preview, file details, download and delete buttons.">
+          </a>
+        </figure>
+        <figure>
+          <figcaption>File search</figcaption>
+          <a class="screen results" href="assets/foliocrate5.png">
+            <img src="assets/foliocrate5.png" width="2495" height="1306" loading="lazy" alt="The search for “sheet” narrows the dashboard to two matching filenames.">
+          </a>
+        </figure>
+        <figure>
+          <figcaption>Sign in</figcaption>
+          <a class="screen" href="assets/foliocrate1.png">
+            <img src="assets/foliocrate1.png" width="2496" height="1304" loading="lazy" alt="FolioCrate welcome page with email and password sign-in form.">
+          </a>
+        </figure>
+        <figure>
+          <figcaption>Registration</figcaption>
+          <a class="screen" href="assets/foliocrate2.png">
+            <img src="assets/foliocrate2.png" width="2492" height="1300" loading="lazy" alt="Create account form with email, password and password confirmation fields.">
+          </a>
+        </figure>
+        <figure>
+          <figcaption>Account created</figcaption>
+          <a class="screen" href="assets/foliocrate6.png">
+            <img src="assets/foliocrate6.png" width="2500" height="1308" loading="lazy" alt="Registration success message and a link back to sign in.">
+          </a>
+        </figure>
+        <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+      </div>
+      <dialog aria-label="Application screenshots">
+        <div class="controls">
+          <p role="status" aria-atomic="true"><strong></strong> <span class="count"></span></p>
+          <button type="button" data-step="-1" aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button type="button" data-step="1" aria-label="Next screenshot"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button type="button" class="close" aria-label="Close viewer" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+        </div>
+        <a class="original" href="assets/foliocrate4.png" target="_blank" rel="noopener">
+          <img src="assets/foliocrate4.png" alt="">
+          <span class="text-link">Open full-size image <svg aria-hidden="true"><use href="#external"/></svg></span>
+        </a>
+      </dialog>
+      <div class="features">
+        <article>
+          <svg aria-hidden="true"><use href="#upload"/></svg>
+          <h3>Upload &amp; validation</h3>
+          <p>Drop in a PDF, Word file, PNG, or JPEG. FolioCrate checks the file type and rejects empty files and uploads over 10 MB.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true"><use href="#search"/></svg>
+          <h3>Search &amp; preview</h3>
+          <p>Search by filename, then open the details panel to preview a PDF or image. Download Word files to read them.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true"><use href="#file"/></svg>
+          <h3>Download &amp; delete</h3>
+          <p>Download the original file or delete it from the dashboard. Deletion removes both the file and its database record.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true"><use href="#lock"/></svg>
+          <h3>Sign-in &amp; ownership</h3>
+          <p>Users sign in with an email and password. The API checks document ownership when listing, opening, downloading, or deleting files.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="architecture" id="architecture" aria-labelledby="arch-title">
+      <div class="shell">
+        <p class="eyebrow">Architecture</p>
+        <h2 id="arch-title">How FolioCrate runs<span>.</span></h2>
+        <p class="section-copy">Caddy forwards demo requests to a Docker container on AWS EC2. Spring Boot serves the React frontend and handles API requests.</p>
+        <figure class="diagram" aria-label="Application architecture">
+          <div class="node">
+            <svg aria-hidden="true"><use href="#server"/></svg>
+            <div><strong>Caddy</strong><span>Reverse proxy</span></div>
+          </div>
+          <svg class="connector" aria-hidden="true"><use href="#arrow"/></svg>
+          <div class="host">
+            <strong><svg aria-hidden="true"><use href="#box"/></svg>AWS EC2 · Docker</strong>
+            <div class="services">
+              <div><strong>React</strong><span>Frontend</span></div>
+              <div><strong>Spring Boot</strong><span>Backend</span></div>
+            </div>
+          </div>
+          <div class="storage">
+            <div class="node">
+              <svg aria-hidden="true"><use href="#database"/></svg>
+              <div><strong>PostgreSQL</strong><span>Users &amp; file metadata</span></div>
+            </div>
+            <div class="node">
+              <svg aria-hidden="true"><use href="#bucket"/></svg>
+              <div><strong>Amazon S3</strong><span>Uploaded files</span></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="shell engineering" id="engineering" aria-labelledby="eng-title">
+      <div>
+        <p class="eyebrow">Engineering</p>
+        <h2 id="eng-title">From code to<br> container<span>.</span></h2>
+        <a class="text-link" href="https://github.com/jeramyahmalveaux/FolioCrate" aria-describedby="source-access">
+          <svg aria-hidden="true"><use href="#github"/></svg>View on GitHub<svg aria-hidden="true"><use href="#external"/></svg>
+        </a>
+        <p id="source-access">You may need permission to view the repository.</p>
+      </div>
+      <div class="practice-list">
+        <article>
+          <h3>Database migrations</h3>
+          <p>Flyway applies versioned SQL migrations to PostgreSQL, including the schema that links each document to its owner.</p>
+        </article>
+        <article>
+          <h3>Unit &amp; integration tests</h3>
+          <p>Unit tests cover file validation and storage logic. Integration tests use PostgreSQL in Testcontainers to check sign-in, uploads, and access across accounts.</p>
+        </article>
+        <article>
+          <h3>GitHub Actions CI</h3>
+          <p>On pushes and pull requests, GitHub Actions runs backend tests and builds the frontend. Both must pass before the Docker build starts.</p>
+        </article>
+        <article>
+          <h3>Multi-stage Docker builds</h3>
+          <p>Separate stages build React and package it with Spring Boot. Amazon ECR stores the runtime image for deployment to EC2.</p>
+        </article>
+      </div>
+    </section>
+
+    <aside class="shell demo" aria-labelledby="demo-title">
+      <div>
+        <h2 id="demo-title">Interactive demo<span>.</span></h2>
+        <p>This password-protected demo is available upon request via <a href="https://github.com/jeramyahmalveaux">GitHub</a>.</p>
+        <p>Use sample files for this portfolio demo. Please don’t upload sensitive personal information.</p>
+      </div>
+      <a class="button primary" href="https://demo.foliocrate.app/">Open live demo <svg aria-hidden="true"><use href="#external"/></svg></a>
+    </aside>
+  </main>
+  <footer class="shell">
+    <a href="#overview" class="brand" aria-label="FolioCrate home">
+      <svg aria-hidden="true"><use href="#layers"/></svg>FolioCrate<span>.</span>
+    </a>
+    <a class="text-link" href="#overview">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+</body>
+</html>
